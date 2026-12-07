@@ -97,7 +97,7 @@ export async function PATCH(
 
   if (error) {
     if (error.code === "23505") {
-      return NextResponse.json({ error: "This phone number already has a visitor pass" }, { status: 409 });
+      return NextResponse.json({ error: "This phone number already has a guest pass" }, { status: 409 });
     }
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

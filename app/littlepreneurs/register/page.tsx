@@ -5,29 +5,21 @@ import PublicBar from "@/components/PublicBar";
 import { EVENT } from "@/utils/event";
 
 export const metadata: Metadata = {
-  title: `Register · ${EVENT.name} ${EVENT.editionShort}`,
-  description: `Register as a visitor or book a stall for ${EVENT.name} ${EVENT.edition}, ${EVENT.dateShort} at ${EVENT.venue}, ${EVENT.city}.`,
+  title: `Guest registration · ${EVENT.name} ${EVENT.editionShort}`,
+  description: `Guest registration for ${EVENT.name} ${EVENT.edition}, ${EVENT.dateShort} at ${EVENT.venue}, ${EVENT.city}.`,
 };
 
-export default async function RegisterPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-  const raw = (await searchParams).type;
-  const type = Array.isArray(raw) ? raw[0] : raw;
-  const initialKind = type === "stall" ? "stall" : "guest";
-
+export default function RegisterPage() {
   return (
     <div className="app">
       <PublicBar />
       <main className="app__main">
-        <PageHeader eyebrow={`${EVENT.edition} · ${EVENT.dateShort}, ${EVENT.hours}`} title="Register for Season 02">
-          {EVENT.venue}, {EVENT.city} · Ages {EVENT.ages}. Visitors get a QR pass right away. Running a stall? Share your details and we&apos;ll be in touch.
+        <PageHeader eyebrow={`${EVENT.edition} · ${EVENT.dateShort}, ${EVENT.hours}`} title="Guest registration">
+          {EVENT.venue}, {EVENT.city} · You&apos;re specially invited. Share your details and your QR pass is ready right away — show it at the door and you&apos;re in.
         </PageHeader>
 
         {EVENT.registrationOpen ? (
-          <EntryForm variant="guest" initialKind={initialKind} />
+          <EntryForm variant="guest" initialKind="guest" />
         ) : (
           <div className="acard acard--top">
             <h2 style={{ fontFamily: "var(--f-head)", fontSize: 28, fontWeight: 400 }}>{EVENT.closedTitle}</h2>

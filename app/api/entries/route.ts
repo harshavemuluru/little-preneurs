@@ -17,11 +17,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: input }, { status: 400 });
   }
 
-  const { data, error } = await supabase.from("entries").insert(input).select().single();
+  let { data, error } = await supabase.from("entries").insert(input).select().single();
+
+  // If the `persons` column hasn't been added to the database yet, don't
+  // lose the registration — store it without the count.
+  if (error && input.persons != null && /persons/i.test(error.message)) {
+    const { persons: _persons, ...rest } = input;
+    ({ data, error } = await supabase.from("entries").insert(rest).select().single());
+  }
 
   if (error) {
     if (error.code === "23505") {
-      return NextResponse.json({ error: "This phone number already has a visitor pass" }, { status: 409 });
+      return NextResponse.json({ error: "This phone number already has a guest pass" }, { status: 409 });
     }
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

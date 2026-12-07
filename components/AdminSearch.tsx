@@ -160,7 +160,7 @@ export default function AdminSearch() {
       </form>
 
       <div className="seg seg--sm" role="group" aria-label="Filter by type">
-        {([["", "All"], ["guest", "Visitors"], ["stall", "Stalls"]] as const).map(([value, label]) => (
+        {([["", "All"], ["guest", "Guests"], ["stall", "Stalls"]] as const).map(([value, label]) => (
           <button
             key={value}
             type="button"

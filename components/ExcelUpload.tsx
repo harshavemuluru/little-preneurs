@@ -174,7 +174,7 @@ export default function ExcelUpload() {
     <div className="stack">
       <div className="seg seg--sm" role="group" aria-label="Import type">
         <button type="button" aria-pressed={kind === "guest"} onClick={() => { setKind("guest"); clear(); }}>
-          Visitors
+          Guests
         </button>
         <button type="button" aria-pressed={kind === "stall"} onClick={() => { setKind("stall"); clear(); }}>
           Stalls / brands

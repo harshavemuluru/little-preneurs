@@ -38,6 +38,9 @@ function GuestDetails({ entry }: { entry: Entry }) {
           <p>Parent / guardian: {entry.name}</p>
         </>
       )}
+      {entry.kind === "guest" && entry.persons > 0 && (
+        <p><strong>Admits {entry.persons} {entry.persons === 1 ? "person" : "persons"}</strong></p>
+      )}
       <p>{formatPhone(entry.number)}</p>
       <p>{entry.email}</p>
     </div>

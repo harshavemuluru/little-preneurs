@@ -9,7 +9,8 @@ import { KIND_LABEL, childrenLabel, displayTitle, formatPhone, type Entry } from
 type PassEntry = Pick<
   Entry,
   "id" | "kind" | "name" | "number" | "stall_name" | "category" | "child_name" | "child_age" | "child2_name" | "child2_age"
->;
+> &
+  Partial<Pick<Entry, "persons">>;
 
 // Mirrors the tokens in globals.css — canvas can't read CSS variables from classes.
 const C = {
@@ -145,6 +146,12 @@ async function renderPass(entry: PassEntry): Promise<HTMLCanvasElement> {
     track(4);
     ctx.fillText(formatPhone(entry.number), PAD, y);
     track(0);
+    if (entry.persons && entry.persons > 0) {
+      y += 50;
+      ctx.fillStyle = C.muted;
+      ctx.font = `400 34px ${body}`;
+      ctx.fillText(`Admits ${entry.persons} ${entry.persons === 1 ? "person" : "persons"}`, PAD, y);
+    }
   }
 
   // Footer band

@@ -21,6 +21,7 @@ export default function EntryForm({
   const [email, setEmail] = useState("");
   const [countryCode, setCountryCode] = useState(DEFAULT_COUNTRY_CODE);
   const [number, setNumber] = useState("");
+  const [persons, setPersons] = useState("1");
   // stall
   const [stallName, setStallName] = useState("");
   const [category, setCategory] = useState("");
@@ -47,6 +48,7 @@ export default function EntryForm({
     setEmail("");
     setCountryCode(DEFAULT_COUNTRY_CODE);
     setNumber("");
+    setPersons("1");
     setStallName("");
     setCategory("");
     setTableType("single");
@@ -79,7 +81,7 @@ export default function EntryForm({
           child2_name: tableType === "shared" ? child2Name : undefined,
           child2_age: tableType === "shared" ? child2Age : undefined,
         }
-      : { kind, name, email, number: fullNumber };
+      : { kind, name, email, number: fullNumber, persons: Number(persons) };
 
     try {
       const res = await fetch("/api/entries", {
@@ -126,14 +128,16 @@ export default function EntryForm({
 
   return (
     <form onSubmit={handleSubmit} className={`stack ${isGuestFlow ? "acard acard--top" : ""}`}>
-      <div className="seg" role="group" aria-label="Registration type">
-        <button type="button" aria-pressed={!isStall} onClick={() => setKind("guest")}>
-          Visitor
-        </button>
-        <button type="button" aria-pressed={isStall} onClick={() => setKind("stall")}>
-          Stall / brand
-        </button>
-      </div>
+      {!isGuestFlow && (
+        <div className="seg" role="group" aria-label="Registration type">
+          <button type="button" aria-pressed={!isStall} onClick={() => setKind("guest")}>
+            Guest
+          </button>
+          <button type="button" aria-pressed={isStall} onClick={() => setKind("stall")}>
+            Stall / brand
+          </button>
+        </div>
+      )}
 
       <p className="field-hint" style={{ marginTop: 12 }}>
         {isStall ? EVENT.stallInvite : EVENT.guestInvite} {isStall ? "" : "Share your details and get your QR pass."}
@@ -221,8 +225,26 @@ export default function EntryForm({
           />
           <input id="entry-number" type="tel" value={number} onChange={(e) => setNumber(e.target.value)} required autoComplete="tel-national" inputMode="tel" placeholder="98765 43210" className="field" />
         </div>
-        {!isStall && <p className="field-hint">One visitor pass per phone number.</p>}
+        {!isStall && <p className="field-hint">One guest pass per phone number.</p>}
       </div>
+
+      {!isStall && (
+        <div>
+          <label htmlFor="entry-persons" className="field-label">Number of persons</label>
+          <input
+            id="entry-persons"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={20}
+            value={persons}
+            onChange={(e) => setPersons(e.target.value)}
+            required
+            className="field"
+          />
+          <p className="field-hint">Including you — one pass covers your whole group.</p>
+        </div>
+      )}
 
       <button type="submit" disabled={loading} className="btn btn--block">
         {loading

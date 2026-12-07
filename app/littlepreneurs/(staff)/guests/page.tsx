@@ -21,7 +21,7 @@ function istClock(iso: string): string {
 
 const FILTERS: { value: "" | EntryKind; label: string }[] = [
   { value: "", label: "All" },
-  { value: "guest", label: "Visitors" },
+  { value: "guest", label: "Guests" },
   { value: "stall", label: "Stalls" },
 ];
 

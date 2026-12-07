@@ -15,6 +15,8 @@ export interface Entry {
   name: string;
   email: string;
   number: string;
+  // How many people this pass admits (guests register for their group).
+  persons: number;
   // Stall-only fields (null for visitors)
   stall_name: string | null;
   category: string | null;
@@ -66,7 +68,7 @@ export function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] ?? "";
 }
 
-export const KIND_LABEL: Record<EntryKind, string> = { guest: "Visitor", stall: "Stall" };
+export const KIND_LABEL: Record<EntryKind, string> = { guest: "Guest", stall: "Stall" };
 
 // The line shown as the headline of a pass / scan result.
 export function displayTitle(e: Pick<Entry, "kind" | "name" | "stall_name">): string {
@@ -121,6 +123,18 @@ export function cleanEntryInput(
     const number = normalizePhone(body.number);
     if (!number) return "Enter a valid phone number, e.g. +91 98765 43210";
     out.number = number;
+  }
+
+  if ((!partial && !isStall) || (partial && "persons" in body)) {
+    const raw = String(body.persons ?? "").trim();
+    if (!partial && raw === "") {
+      // Imports and staff flows may not send a count; one person is the default.
+      out.persons = 1;
+    } else {
+      const n = Number(raw);
+      if (!Number.isInteger(n) || n < 1 || n > 20) return "Enter the number of persons (1–20)";
+      out.persons = n;
+    }
   }
 
   if (!isStall) return out;

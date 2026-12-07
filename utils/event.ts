@@ -19,7 +19,7 @@ export const EVENT = {
   showRegisterButtons: false,
   closedTitle: "Registrations have closed.",
   closedNote: "Walk in on the day and meet us at the T-Works reception, and we'll help you from there.",
-  guestInvite: "Come see what little founders can build.",
+  guestInvite: "You're specially invited — come see what little founders can build.",
   stallInvite: "A table for their ideas. A moment they'll own.",
   // Stall categories. Two children sharing a table must be in the same category.
   categories: [

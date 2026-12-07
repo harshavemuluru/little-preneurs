@@ -47,6 +47,7 @@ export async function GET(request: NextRequest) {
     "Name",
     "Email",
     "Phone",
+    "Persons",
     "Stall / brand",
     "Category",
     "Table",
@@ -66,6 +67,7 @@ export async function GET(request: NextRequest) {
       textCell(r.name),
       textCell(r.email),
       localPhone(r.number),
+      r.kind === "guest" ? String(r.persons ?? 1) : "",
       textCell(r.stall_name),
       textCell(r.category),
       r.table_type === "shared" ? "2 children sharing" : r.table_type === "single" ? "1 child" : "",
@@ -81,7 +83,7 @@ export async function GET(request: NextRequest) {
   ].map((cols) => cols.map(csvEscape).join(","));
 
   const date = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Kolkata" });
-  const label = kind === "guest" ? "visitors" : kind === "stall" ? "stalls" : "registrations";
+  const label = kind === "guest" ? "guests" : kind === "stall" ? "stalls" : "registrations";
 
   // Leading BOM so Excel reads the file as UTF-8 (non-Latin names).
   return new NextResponse(`﻿${lines.join("\r\n")}\r\n`, {

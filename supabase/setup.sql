@@ -12,6 +12,7 @@ create table if not exists public.entries (
   name text not null,           -- visitor, or parent / guardian for a stall
   email text not null,
   number text not null,         -- E.164, e.g. +919876543210
+  persons smallint not null default 1 check (persons between 1 and 20),
 
   -- stall registrations only
   stall_name text,
