@@ -41,6 +41,10 @@ export async function proxy(request: NextRequest) {
   if (pathname.startsWith("/api/auth")) {
     return NextResponse.next();
   }
+  // The Vercel cron's keep-alive ping (see vercel.json) — read-only.
+  if (pathname === "/api/keepalive") {
+    return NextResponse.next();
+  }
   // Public sign-ups only while the guest list is open. Staff keep creating
   // walk-ins from /onboard, which carries the session cookie and falls
   // through to the check below.

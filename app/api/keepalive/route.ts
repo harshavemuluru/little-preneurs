@@ -8,12 +8,14 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const supabase = createClient();
-  const { count, error } = await supabase
+  const { error } = await supabase
     .from("entries")
-    .select("*", { count: "exact", head: true });
+    .select("id", { count: "exact", head: true });
 
   if (error) {
     return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
   }
-  return NextResponse.json({ ok: true, entries: count });
+  // The endpoint is public (the cron carries no auth), so don't reveal
+  // anything about the data — just that the database answered.
+  return NextResponse.json({ ok: true });
 }
