@@ -7,15 +7,19 @@ import { createClient } from "@/utils/supabase/server";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const supabase = createClient();
-  const { error } = await supabase
-    .from("entries")
-    .select("id", { count: "exact", head: true });
-
-  if (error) {
-    return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
+  try {
+    const supabase = createClient();
+    const { error, status } = await supabase.from("entries").select("id").limit(1);
+    if (error) {
+      console.error("keepalive failed", status, error);
+      return NextResponse.json(
+        { ok: false, status, code: error.code, message: error.message, hint: error.hint, details: error.details, raw: error },
+        { status: 500 }
+      );
+    }
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error("keepalive threw", err);
+    return NextResponse.json({ ok: false, thrown: err instanceof Error ? err.message : String(err) }, { status: 500 });
   }
-  // The endpoint is public (the cron carries no auth), so don't reveal
-  // anything about the data — just that the database answered.
-  return NextResponse.json({ ok: true });
 }
