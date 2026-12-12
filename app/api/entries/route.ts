@@ -30,7 +30,12 @@ export async function POST(request: NextRequest) {
     if (error.code === "23505") {
       return NextResponse.json({ error: "This phone number already has a guest pass" }, { status: 409 });
     }
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    // Keep the submission in the logs so staff can add it by hand.
+    console.error("registration insert failed", error, "submission:", JSON.stringify(input));
+    return NextResponse.json(
+      { error: "We couldn't save your registration just now. Please try again in a minute." },
+      { status: 503 }
+    );
   }
 
   return NextResponse.json(data, { status: 201 });
