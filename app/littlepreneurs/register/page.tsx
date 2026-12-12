@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import EntryForm from "@/components/EntryForm";
-import PageHeader from "@/components/PageHeader";
 import PublicBar from "@/components/PublicBar";
 import { EVENT } from "@/utils/event";
 
@@ -14,9 +13,25 @@ export default function RegisterPage() {
     <div className="app">
       <PublicBar />
       <main className="app__main">
-        <PageHeader eyebrow={`${EVENT.edition} · ${EVENT.dateShort}, ${EVENT.hours}`} title="You're special to us">
-          We&apos;ve saved you a spot on the guest list for {EVENT.name} Season 2! 🎄 Come spend the coolest Sunday of the year with us.
-        </PageHeader>
+        <header className="ihero">
+          <img className="ihero__logo" src="/assets/img/logo.webp" alt="LittlePreneurs" width={1500} height={500} />
+          <p className="ihero__edition">
+            <span className="nw">{EVENT.editionShort}</span> · <mark className="nw">Christmas Special</mark>
+          </p>
+          <img className="ihero__art" src="/assets/img/kids-stall.webp" alt="Kids running a Christmas market stall" width={800} height={340} />
+          <p className="ihero__date">
+            <span className="nw">Sunday, {EVENT.dateShort}</span> <span className="nw">· {EVENT.hours}</span>
+          </p>
+          <p className="ihero__venue">📍 {EVENT.venue}, {EVENT.city}</p>
+        </header>
+
+        <div className="ihero__intro">
+          <h1>You&apos;re special to us</h1>
+          <p>
+            We&apos;ve saved you a spot on the guest list for {EVENT.name} Season 2! 🎄 Come spend the coolest Sunday of the
+            year with us.
+          </p>
+        </div>
 
         <div className="acard welcome invite">
           <p className="eyebrow eyebrow--red">What&apos;s waiting for you</p>
@@ -34,10 +49,6 @@ export default function RegisterPage() {
             ✨ And the grand finale! A spectacular live science show by Lab n Box, all the way from Chennai. You won&apos;t want
             to miss it!
           </p>
-          <div className="when">
-            <strong>Sunday, {EVENT.dateShort} · {EVENT.hours}</strong>
-            <p>📍 {EVENT.venue}, {EVENT.city}</p>
-          </div>
         </div>
 
         <div className="invite-steps">

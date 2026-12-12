@@ -358,6 +358,17 @@ select.field{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .welcome p+p{margin-top:10px}
 .welcome .when{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .welcome .when strong{display:block;font-family:var(--f-head);font-weight:400;font-size:22px;color:var(--ink)}
+.nw{white-space:nowrap}
+.ihero{text-align:center;margin-bottom:22px}
+.ihero__logo{width:min(340px,82%);margin:4px auto 0}
+.ihero__edition{margin-top:14px;font-family:var(--f-mono);font-weight:600;font-size:clamp(13px,3.6vw,16px);letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
+.ihero__edition mark{color:var(--red);background:linear-gradient(transparent 58%,rgba(255,210,90,.75) 58%);padding:0 .15em}
+.ihero__art{width:100%;max-width:520px;margin:18px auto 0}
+.ihero__date{margin-top:18px;font-family:var(--f-head);font-weight:700;font-size:clamp(22px,6.2vw,36px);line-height:1.15;color:var(--red)}
+.ihero__venue{margin-top:8px;padding-top:10px;border-top:2px solid var(--ink);display:inline-block;font-family:var(--f-head);font-weight:600;font-size:clamp(18px,4.8vw,24px);color:var(--ink)}
+.ihero__intro{margin:6px 0 22px;text-align:center}
+.ihero__intro h1{font-family:var(--f-head);font-size:clamp(28px,7vw,40px);line-height:1.1;margin-bottom:8px}
+.ihero__intro p{color:var(--muted)}
 .invite{margin-bottom:24px}
 .invite-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
 .invite-list li{font-size:16px;line-height:1.4;color:var(--ink)}
