@@ -139,9 +139,11 @@ export default function EntryForm({
         </div>
       )}
 
-      <p className="field-hint" style={{ marginTop: 12 }}>
-        {isStall ? EVENT.stallInvite : EVENT.guestInvite} {isStall ? "" : "Share your details and get your QR pass."}
-      </p>
+      {!isGuestFlow && (
+        <p className="field-hint" style={{ marginTop: 12 }}>
+          {isStall ? EVENT.stallInvite : EVENT.guestInvite} {isStall ? "" : "Share your details and get your QR pass."}
+        </p>
+      )}
 
       {error && <div className="alert-error">{error}</div>}
 

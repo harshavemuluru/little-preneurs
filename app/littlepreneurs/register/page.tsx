@@ -14,9 +14,36 @@ export default function RegisterPage() {
     <div className="app">
       <PublicBar />
       <main className="app__main">
-        <PageHeader eyebrow={`${EVENT.edition} · ${EVENT.dateShort}, ${EVENT.hours}`} title="Guest registration">
-          {EVENT.venue}, {EVENT.city} · You&apos;re specially invited. Share your details and your QR pass is ready right away — show it at the door and you&apos;re in.
+        <PageHeader eyebrow={`${EVENT.edition} · ${EVENT.dateShort}, ${EVENT.hours}`} title="You're special to us">
+          We&apos;ve saved you a spot on the guest list for {EVENT.name} Season 2! 🎄 Come spend the coolest Sunday of the year with us.
         </PageHeader>
+
+        <div className="acard welcome invite">
+          <p className="eyebrow eyebrow--red">What&apos;s waiting for you</p>
+          <ul className="invite-list">
+            <li>🎁 North Pole Marketplace run by kids</li>
+            <li>🍪 Santa&apos;s Food &amp; Bakery Zone</li>
+            <li>🎨 All-day workshops, games and activities for everyone</li>
+            <li>🤖 Science and robotics workshops</li>
+            <li>💃 Christmas dance workshop with Varsha</li>
+            <li>🎅 Santa meet &amp; greet</li>
+            <li>🎭 Mini skit by the kids of Ameya Group</li>
+            <li>🎶 The cutest Christmas choir by Siate Felici students</li>
+          </ul>
+          <p className="invite-finale">
+            ✨ And the grand finale! A spectacular live science show by Lab n Box, all the way from Chennai. You won&apos;t want
+            to miss it!
+          </p>
+          <div className="when">
+            <strong>Sunday, {EVENT.dateShort} · {EVENT.hours}</strong>
+            <p>📍 {EVENT.venue}, {EVENT.city}</p>
+          </div>
+        </div>
+
+        <div className="invite-steps">
+          <p className="eyebrow eyebrow--red">Your guest-list entry</p>
+          <p>Fill in your details below, get your QR pass, and scan it at the entrance — that&apos;s it.</p>
+        </div>
 
         {EVENT.registrationOpen ? (
           <EntryForm variant="guest" initialKind="guest" />
@@ -26,6 +53,10 @@ export default function RegisterPage() {
             <p style={{ color: "var(--muted)", marginTop: 8 }}>{EVENT.closedNote}</p>
           </div>
         )}
+        <p className="invite-signoff">
+          See you there! ❤️
+          <span>Late Checkout × Dolce Amore</span>
+        </p>
       </main>
       <p className="app__foot">
         By {EVENT.presenter} · <a href="/littlepreneurs/login">Staff login</a>
