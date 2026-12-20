@@ -1157,26 +1157,30 @@ ul { list-style: none; }
 }
 
 
-/* ============ CHRISTMAS EDITION (upcoming feature) ============ */
-.moodboard--xmas {
-  position: relative;
-  background:
-    radial-gradient(circle, rgba(255,255,255,0.16) 1.5px, transparent 2px) 0 0 / 46px 46px,
-    radial-gradient(circle, rgba(255,255,255,0.10) 1px, transparent 1.5px) 23px 23px / 46px 46px,
-    linear-gradient(165deg, #1B5A3A 0%, #12402A 55%, #0C2E1E 100%);
+/* ============ K-FEST ASIA (upcoming feature) ============ */
+/* Indigo, blossom and lantern peach from the event poster. */
+.moodboard--kfest { background: linear-gradient(170deg, #3A2A86 0%, #21154F 60%); }
+.kfest__head {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 56px;
+  align-items: center;
+  margin-bottom: 72px;
 }
-.moodboard--xmas::before {
-  content: "";
-  position: absolute; left: 0; right: 0; top: 0; height: 10px;
-  background: repeating-linear-gradient(135deg, #C8283A 0 16px, #FBF4E8 16px 32px);
+.kfest__edition { color: #FFCF9E; font-weight: 600; margin-bottom: 14px; }
+.moodboard--kfest .moodboard__title {
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(3.2rem, 7vw, 5.6rem);
+  color: #FFD9B0;
 }
-.moodboard--xmas .moodboard__tag,
-.moodboard--xmas .moodboard__eyebrow,
-.moodboard--xmas .mstat__num { color: #F2C14E; }
-.moodboard--xmas .mstat { background: rgba(7,32,20,0.62); }
-.moodboard--xmas .mood-card--navy { border-left-color: #C8283A; }
-.moodboard__art { flex-shrink: 0; width: 190px; filter: drop-shadow(0 14px 22px rgba(0,0,0,0.35)); }
-.moodboard__art svg { display: block; width: 100%; height: auto; }
-@media (max-width: 768px) {
-  .moodboard__art { width: 130px; }
+.moodboard--kfest .moodboard__tag { color: #F9C4DA; }
+.moodboard--kfest .moodboard__when { margin-bottom: 28px; }
+.kfest__art img { width: 100%; height: auto; border-radius: var(--radius-lg); }
+.moodboard--kfest .mood-card { border-left: 0; background: #FBF5FA; }
+.moodboard--kfest .mood-card p { font-size: 14px; margin-bottom: 4px; }
+.footer__bottom .madeby { margin-top: 10px; font-size: 14px; color: rgba(250,245,236,0.85); }
+@media (max-width: 900px) {
+  .kfest__head { grid-template-columns: 1fr; gap: 32px; margin-bottom: 52px; }
+  .kfest__art { order: -1; }
 }

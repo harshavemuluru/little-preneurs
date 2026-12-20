@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import LogoutButton from "./LogoutButton";
+import { EVENT } from "@/utils/event";
 
 const LINKS = [
-  { href: "/littlepreneurs/verify", label: "Scan" },
-  { href: "/littlepreneurs/onboard", label: "Register" },
-  { href: "/littlepreneurs/admin", label: "Search" },
-  { href: "/littlepreneurs/guests", label: "Guests" },
+  { href: "/staff/verify", label: "Scan" },
+  { href: "/staff/onboard", label: "Register" },
+  { href: "/staff/admin", label: "Search" },
+  { href: "/staff/guests", label: "Guests" },
 ];
 
 export default function StaffHeader() {
@@ -18,8 +19,8 @@ export default function StaffHeader() {
     <header>
       <div className="app__bar">
         <div className="app__bar-in">
-          <Link href="/littlepreneurs/verify" className="app__brand">
-            <img src="/assets/img/logo.webp" alt="LittlePreneurs" width={102} height={34} />
+          <Link href="/staff/verify" className="app__brand">
+            <img src={EVENT.logo.src} alt={EVENT.name} width={61} height={34} />
             <span className="eyebrow">Staff</span>
           </Link>
           <LogoutButton />

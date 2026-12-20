@@ -15,8 +15,8 @@ export default function WelcomeNote({ entry }: { entry: Entry }) {
       </h2>
       <p>
         {isStall
-          ? `We're so excited to see ${entry.stall_name || "your little founder's stall"} come to life. Save the pass below and show it when you arrive — one scan and you're set up. Parents are welcome at the stall.`
-          : "We're so glad you're coming. Save the pass below and show it at the door — one scan and you're in."}
+          ? `We're excited to have ${entry.stall_name || "your stall"} with us. Save the pass below and show it when you arrive.`
+          : "We're so glad you're coming. Save the pass below and show it at the entrance."}
       </p>
       <div className="when">
         <strong>

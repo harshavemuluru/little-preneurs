@@ -4,7 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import QRCode from "qrcode";
 import { useState } from "react";
 import { EVENT } from "@/utils/event";
-import { KIND_LABEL, childrenLabel, displayTitle, formatPhone, type Entry } from "@/utils/entry";
+import { KIND_LABEL, STALL_OWNER, childrenLabel, displayTitle, formatPhone, type Entry } from "@/utils/entry";
 
 type PassEntry = Pick<
   Entry,
@@ -12,16 +12,15 @@ type PassEntry = Pick<
 > &
   Partial<Pick<Entry, "persons">>;
 
-// Mirrors the tokens in globals.css — canvas can't read CSS variables from classes.
+// Mirrors the .kfest tokens in globals.css — canvas can't read CSS variables from classes.
 const C = {
-  ink: "#17303A",
-  cream: "#F7F3EB",
-  paper: "#FFFDF8",
-  red: "#F2494A",
-  yellow: "#FFD25A",
-  muted: "#5D6F77",
-  line: "#E4DDD0",
-  mist: "#9DB3BD",
+  ink: "#21154F",
+  cream: "#FBF5FA",
+  red: "#C4246F",
+  yellow: "#FFCF9E",
+  muted: "#645B86",
+  line: "#E6DCF0",
+  mist: "#CFC5EE",
 };
 
 function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
@@ -41,15 +40,15 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-// Draws the pass as a 1080×1560 PNG in the Littlepreneurs style, so it can
+// Draws the pass as a 1080×1560 PNG in the event's style, so it can
 // be kept in a camera roll or printed.
 async function renderPass(entry: PassEntry): Promise<HTMLCanvasElement> {
   const css = getComputedStyle(document.documentElement);
-  const head = css.getPropertyValue("--font-outfit").trim() || "Georgia, serif";
+  const head = css.getPropertyValue("--font-playfair").trim() || "Georgia, serif";
   const body = css.getPropertyValue("--font-dm-sans").trim() || "system-ui, sans-serif";
   const mono = css.getPropertyValue("--font-space-grotesk").trim() || "ui-monospace, monospace";
   await Promise.all([
-    document.fonts.load(`400 40px ${head}`),
+    document.fonts.load(`600 40px ${head}`),
     document.fonts.load(`400 30px ${body}`),
     document.fonts.load(`500 24px ${mono}`),
   ]).catch(() => undefined);
@@ -68,11 +67,13 @@ async function renderPass(entry: PassEntry): Promise<HTMLCanvasElement> {
   ctx.fillStyle = C.cream;
   ctx.fillRect(0, 0, W, H);
 
-  // Logo (its artwork sits on the same cream)
-  const logo = await loadImage("/assets/img/logo.webp");
-  const lw = 520;
-  const lh = lw / 3;
-  if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, PAD - 26, 40, lw, lh);
+  // Logo on the dark band (the lettering is drawn for a night background)
+  ctx.fillStyle = C.ink;
+  ctx.fillRect(0, 0, W, 222);
+  const logo = await loadImage(EVENT.logo.src);
+  const lh = 182;
+  const lw = (lh * EVENT.logo.width) / EVENT.logo.height;
+  if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, PAD - 6, 22, lw, lh);
 
   // Type pill, top right
   const label = KIND_LABEL[entry.kind].toUpperCase();
@@ -80,21 +81,19 @@ async function renderPass(entry: PassEntry): Promise<HTMLCanvasElement> {
   track(5);
   const pw = ctx.measureText(label).width + 64;
   const px = W - PAD - pw;
-  ctx.fillStyle = entry.kind === "stall" ? C.yellow : C.ink;
+  ctx.fillStyle = C.yellow;
   ctx.beginPath();
-  ctx.roundRect(px, 96, pw, 58, 29);
+  ctx.roundRect(px, 82, pw, 58, 29);
   ctx.fill();
-  ctx.fillStyle = entry.kind === "stall" ? C.ink : "#fff";
+  ctx.fillStyle = C.ink;
   ctx.textBaseline = "middle";
-  ctx.fillText(label, px + 32, 126);
+  ctx.fillText(label, px + 32, 112);
   track(0);
   ctx.textBaseline = "alphabetic";
 
   ctx.fillStyle = C.muted;
-  ctx.font = `500 24px ${mono}`;
-  track(5);
-  ctx.fillText(`${EVENT.edition.toUpperCase()}`, PAD, 270);
-  track(0);
+  ctx.font = `400 30px ${body}`;
+  ctx.fillText(EVENT.edition, PAD, 284);
 
   // QR on a white panel
   const panelY = 320;
@@ -120,10 +119,10 @@ async function renderPass(entry: PassEntry): Promise<HTMLCanvasElement> {
   const title = displayTitle(entry);
   ctx.fillStyle = C.ink;
   let size = 76;
-  ctx.font = `400 ${size}px ${head}`;
+  ctx.font = `600 ${size}px ${head}`;
   while (size > 46 && ctx.measureText(title).width > maxW) {
     size -= 4;
-    ctx.font = `400 ${size}px ${head}`;
+    ctx.font = `600 ${size}px ${head}`;
   }
   let y = panelY + panelH + 110;
   ctx.fillText(fitText(ctx, title, maxW), PAD, y);
@@ -131,14 +130,16 @@ async function renderPass(entry: PassEntry): Promise<HTMLCanvasElement> {
   ctx.fillStyle = C.muted;
   ctx.font = `400 34px ${body}`;
   if (entry.kind === "stall") {
-    y += 56;
-    ctx.fillText(fitText(ctx, childrenLabel(entry), maxW), PAD, y);
+    if (entry.child_name) {
+      y += 56;
+      ctx.fillText(fitText(ctx, childrenLabel(entry), maxW), PAD, y);
+    }
     if (entry.category) {
       y += 50;
       ctx.fillText(fitText(ctx, entry.category, maxW), PAD, y);
     }
     y += 50;
-    ctx.fillText(fitText(ctx, `Parent / guardian: ${entry.name}`, maxW), PAD, y);
+    ctx.fillText(fitText(ctx, `${STALL_OWNER}: ${entry.name}`, maxW), PAD, y);
   } else {
     y += 52;
     ctx.fillStyle = C.red;
@@ -159,17 +160,15 @@ async function renderPass(entry: PassEntry): Promise<HTMLCanvasElement> {
   ctx.fillStyle = C.ink;
   ctx.fillRect(0, H - bandH, W, bandH);
   ctx.fillStyle = "#fff";
-  ctx.font = `400 50px ${head}`;
+  ctx.font = `600 50px ${head}`;
   ctx.fillText(`${EVENT.dateShort} · ${EVENT.hours}`, PAD, H - bandH + 88);
   ctx.fillStyle = C.mist;
   ctx.font = `400 32px ${body}`;
   ctx.fillText(`${EVENT.venue}, ${EVENT.city}`, PAD, H - bandH + 142);
   ctx.fillStyle = C.yellow;
-  ctx.font = `500 22px ${mono}`;
-  track(4);
-  const hand = EVENT.instagram.toUpperCase();
+  ctx.font = `400 30px ${body}`;
+  const hand = EVENT.instagram;
   ctx.fillText(hand, W - PAD - ctx.measureText(hand).width, H - bandH + 142);
-  track(0);
 
   return canvas;
 }
@@ -177,7 +176,7 @@ async function renderPass(entry: PassEntry): Promise<HTMLCanvasElement> {
 export default function EventPass({ entry }: { entry: PassEntry }) {
   const [busy, setBusy] = useState<"save" | "print" | null>(null);
   const title = displayTitle(entry);
-  const fileName = `${EVENT.name}-pass-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
+  const fileName = `${EVENT.name.replace(/\s+/g, "-")}-pass-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
 
   const handleSave = async () => {
     setBusy("save");
@@ -232,10 +231,10 @@ export default function EventPass({ entry }: { entry: PassEntry }) {
     <div className="stack-sm">
       <div className="pass">
         <div className="pass__top">
-          <img src="/assets/img/logo.webp" alt="LittlePreneurs" width={132} height={44} />
+          <img src={EVENT.logo.src} alt={EVENT.name} width={111} height={62} />
           <span className={`badge ${entry.kind === "stall" ? "badge--stall" : ""}`}>{KIND_LABEL[entry.kind]}</span>
         </div>
-        <p className="eyebrow pass__edition">{EVENT.edition}</p>
+        <p className="pass__edition">{EVENT.edition}</p>
 
         <div className="pass__qr">
           <QRCodeSVG value={entry.id} size={200} level="H" bgColor="#ffffff" fgColor={C.ink} title={`Entry QR code for ${title}`} />
@@ -247,10 +246,15 @@ export default function EventPass({ entry }: { entry: PassEntry }) {
             <>
               {kids && <p className="pass__sub">{kids}</p>}
               {entry.category && <p className="pass__sub">{entry.category}</p>}
-              <p className="pass__sub">Parent / guardian: {entry.name}</p>
+              <p className="pass__sub">{STALL_OWNER}: {entry.name}</p>
             </>
           ) : (
-            <p className="pass__phone">{formatPhone(entry.number)}</p>
+            <>
+              <p className="pass__phone">{formatPhone(entry.number)}</p>
+              {entry.persons ? (
+                <p className="pass__sub">Admits {entry.persons} {entry.persons === 1 ? "person" : "persons"}</p>
+              ) : null}
+            </>
           )}
         </div>
 

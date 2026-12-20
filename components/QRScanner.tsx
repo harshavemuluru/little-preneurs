@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EVENT } from "@/utils/event";
-import { KIND_LABEL, childrenLabel, displayTitle, formatPhone, type Entry } from "@/utils/entry";
+import { KIND_LABEL, STALL_OWNER, childrenLabel, displayTitle, formatPhone, type Entry } from "@/utils/entry";
 
 type ScanState =
   | { status: "idle" }
@@ -10,7 +10,7 @@ type ScanState =
   | { status: "checking" }
   | { status: "success"; entry: Entry }
   | { status: "already_scanned"; entry: Entry }
-  | { status: "invalid"; scanned: string }
+  | { status: "invalid"; scanned: string; reason?: string }
   | { status: "error"; id: string; message: string }
   | { status: "camera_error"; message: string };
 
@@ -35,7 +35,7 @@ function GuestDetails({ entry }: { entry: Entry }) {
         <>
           {kids && <p>{kids}</p>}
           {entry.category && <p>{entry.category}</p>}
-          <p>Parent / guardian: {entry.name}</p>
+          <p>{STALL_OWNER}: {entry.name}</p>
         </>
       )}
       {entry.kind === "guest" && entry.persons > 0 && (
@@ -78,6 +78,9 @@ export default function QRScanner() {
       } else if (res.status === 409 && body.entry) {
         navigator.vibrate?.([120, 80, 120, 80, 120]);
         setState({ status: "already_scanned", entry: body.entry });
+      } else if (body.wrongEvent) {
+        navigator.vibrate?.([120, 80, 120, 80, 120]);
+        setState({ status: "invalid", scanned: id, reason: body.error });
       } else if (res.status === 404) {
         setState({ status: "invalid", scanned: id });
       } else {
@@ -196,7 +199,7 @@ export default function QRScanner() {
       {state.status === "invalid" && (
         <div className="acard" style={{ borderLeft: "5px solid #c0392b" }} role="alert">
           <p style={{ fontFamily: "var(--f-head)", fontSize: 24, color: "#c0392b" }}>Not a valid pass</p>
-          <p style={{ color: "var(--muted)", marginTop: 4 }}>This QR code isn&apos;t a {EVENT.name} registration.</p>
+          <p style={{ color: "var(--muted)", marginTop: 4 }}>{state.reason ?? `This QR code isn't a ${EVENT.name} registration.`}</p>
           <p style={{ marginTop: 10, wordBreak: "break-all", fontFamily: "ui-monospace, monospace", fontSize: 12, color: "#8a98a0" }}>
             {state.scanned}
           </p>

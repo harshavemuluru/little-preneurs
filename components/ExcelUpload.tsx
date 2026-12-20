@@ -3,6 +3,7 @@
 import { useState, useRef, DragEvent } from "react";
 import * as XLSX from "xlsx";
 import type { EntryKind } from "@/utils/entry";
+import { EVENT } from "@/utils/event";
 
 type Row = Record<string, string>;
 
@@ -31,6 +32,11 @@ const COLUMNS: Record<EntryKind, { field: string; label: string; required: boole
     { field: "number", label: "number", required: true, aliases: ["phone", "mobile"] },
   ],
 };
+
+// Table and child columns only apply when stalls are run by kids.
+if (!EVENT.kidsStalls) {
+  COLUMNS.stall = COLUMNS.stall.filter((c) => c.field !== "table_type" && !c.field.startsWith("child"));
+}
 
 const norm = (s: string) => s.toLowerCase().trim().replace(/[\s-]+/g, "_");
 
@@ -84,7 +90,7 @@ export default function ExcelUpload() {
             if (v) out[def.field] = v;
           }
           // Table column: anything mentioning "shared" / 2 means a shared table.
-          if (forKind === "stall") {
+          if (forKind === "stall" && EVENT.kidsStalls) {
             out.table_type = /shared|2|two/i.test(out.table_type ?? "") ? "shared" : "single";
           }
           return out;

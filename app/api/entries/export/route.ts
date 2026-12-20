@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
-import { EVENT } from "@/utils/event";
+import { hasEventColumn } from "@/utils/supabase/event-column";
+import { EVENT, EVENTS, eventLabel } from "@/utils/event";
 import { KIND_LABEL, localPhone, type Entry } from "@/utils/entry";
 
 // PostgREST caps each response at 1,000 rows, so page through.
@@ -28,10 +29,14 @@ function ist(iso: string | null): string {
 export async function GET(request: NextRequest) {
   const supabase = createClient();
   const kind = request.nextUrl.searchParams.get("kind");
+  const requested = request.nextUrl.searchParams.get("event");
+  const event = EVENTS.some((e) => e.slug === requested) ? requested! : EVENT.slug;
+  const byEvent = await hasEventColumn(supabase);
   const rows: Entry[] = [];
 
   for (let from = 0; ; from += PAGE_SIZE) {
     let query = supabase.from("entries").select().order("created_at", { ascending: true });
+    if (byEvent) query = query.eq("event", event);
     if (kind === "guest" || kind === "stall") query = query.eq("kind", kind);
     const { data, error } = await query.range(from, from + PAGE_SIZE - 1);
 
@@ -89,7 +94,7 @@ export async function GET(request: NextRequest) {
   return new NextResponse(`﻿${lines.join("\r\n")}\r\n`, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${EVENT.name}-${label}-${date}.csv"`,
+      "Content-Disposition": `attachment; filename="${(byEvent ? eventLabel(event) : "All events").replace(/\s+/g, "-")}-${label}-${date}.csv"`,
       "Cache-Control": "no-store",
     },
   });

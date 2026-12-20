@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import EventPass from "./EventPass";
 import StallThanks from "./StallThanks";
 import WelcomeNote from "./WelcomeNote";
-import { DEFAULT_COUNTRY_CODE, type Entry, type EntryKind, type TableType } from "@/utils/entry";
-import { EVENT } from "@/utils/event";
+import { DEFAULT_COUNTRY_CODE, STALL_OWNER, type Entry, type EntryKind, type TableType } from "@/utils/entry";
+import { CHILD_AGE, EVENT } from "@/utils/event";
 
 // `guest` is the public /register flow (welcome note after submit);
 // `staff` is the /onboard flow (register-another loop).
@@ -75,11 +75,15 @@ export default function EntryForm({
           number: fullNumber,
           stall_name: stallName,
           category,
-          table_type: tableType,
-          child_name: childName,
-          child_age: childAge,
-          child2_name: tableType === "shared" ? child2Name : undefined,
-          child2_age: tableType === "shared" ? child2Age : undefined,
+          ...(EVENT.kidsStalls
+            ? {
+                table_type: tableType,
+                child_name: childName,
+                child_age: childAge,
+                child2_name: tableType === "shared" ? child2Name : undefined,
+                child2_age: tableType === "shared" ? child2Age : undefined,
+              }
+            : {}),
         }
       : { kind, name, email, number: fullNumber, persons: Number(persons) };
 
@@ -141,7 +145,7 @@ export default function EntryForm({
 
       {!isGuestFlow && (
         <p className="field-hint" style={{ marginTop: 12 }}>
-          {isStall ? EVENT.stallInvite : EVENT.guestInvite} {isStall ? "" : "Share your details and get your QR pass."}
+          {isStall ? EVENT.stallInvite : EVENT.guestInvite} {isStall ? "" : "Fill in their details to create the QR pass."}
         </p>
       )}
 
@@ -151,7 +155,7 @@ export default function EntryForm({
         <>
           <div>
             <label htmlFor="stall-name" className="field-label">Stall / brand name</label>
-            <input id="stall-name" className="field" value={stallName} onChange={(e) => setStallName(e.target.value)} required placeholder="e.g. Stories by Rana" />
+            <input id="stall-name" className="field" value={stallName} onChange={(e) => setStallName(e.target.value)} required placeholder="e.g. Seoul Street Bites" />
           </div>
 
           <div>
@@ -164,6 +168,8 @@ export default function EntryForm({
             </select>
           </div>
 
+          {EVENT.kidsStalls && (
+          <>
           <fieldset className="stack-sm" style={{ border: 0 }}>
             <legend className="field-label">Table</legend>
             <label className="opt" data-on={tableType === "single"}>
@@ -183,7 +189,7 @@ export default function EntryForm({
             </div>
             <div>
               <label htmlFor="child-age" className="field-label">Age</label>
-              <input id="child-age" className="field" type="number" inputMode="numeric" min={EVENT.minAge} max={EVENT.maxAge} value={childAge} onChange={(e) => setChildAge(e.target.value)} required placeholder={`${EVENT.minAge}–${EVENT.maxAge}`} />
+              <input id="child-age" className="field" type="number" inputMode="numeric" min={CHILD_AGE.min} max={CHILD_AGE.max} value={childAge} onChange={(e) => setChildAge(e.target.value)} required placeholder={`${CHILD_AGE.min}–${CHILD_AGE.max}`} />
             </div>
           </div>
 
@@ -195,16 +201,17 @@ export default function EntryForm({
               </div>
               <div>
                 <label htmlFor="child2-age" className="field-label">Age</label>
-                <input id="child2-age" className="field" type="number" inputMode="numeric" min={EVENT.minAge} max={EVENT.maxAge} value={child2Age} onChange={(e) => setChild2Age(e.target.value)} required placeholder={`${EVENT.minAge}–${EVENT.maxAge}`} />
+                <input id="child2-age" className="field" type="number" inputMode="numeric" min={CHILD_AGE.min} max={CHILD_AGE.max} value={child2Age} onChange={(e) => setChild2Age(e.target.value)} required placeholder={`${CHILD_AGE.min}–${CHILD_AGE.max}`} />
               </div>
             </div>
           )}
-
+          </>
+          )}
         </>
       )}
 
       <div>
-        <label htmlFor="entry-name" className="field-label">{isStall ? "Parent / guardian name" : "Full name"}</label>
+        <label htmlFor="entry-name" className="field-label">{isStall ? STALL_OWNER : "Full name"}</label>
         <input id="entry-name" type="text" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" placeholder="e.g. Ananya Rao" className="field" />
       </div>
 

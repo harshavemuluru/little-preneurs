@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteEffects from "@/components/SiteEffects";
-import { EVENT } from "@/utils/event";
+import Snowfall from "@/components/Snowfall";
+
+const PARTNER_WHATSAPP = "919618882124";
 
 export const metadata: Metadata = {
   title: "Littlepreneurs Season 02 · Christmas Special · T-Works Hyderabad",
   description:
-    "A marketplace run by kids. Littlepreneurs Season 02 Christmas Special: 20 December, 12–5 PM at T-Works, Hyderabad. Ages 4–16. Register a stall for your little founder, or come along as a visitor.",
+    "A marketplace run by kids aged 4 to 16, by Late Checkout and Dolce Amore. Season 02, the Christmas Special, was held on 20 December 2026 at T-Works, Hyderabad.",
   openGraph: {
     title: "Littlepreneurs Season 02 · Christmas Special",
-    description: "Big futures start little. 20 December · T-Works, Hyderabad · Ages 4–16.",
+    description: "Big futures start little. A marketplace run by kids, at T-Works, Hyderabad.",
     images: ["/assets/img/hero-rana.webp"],
   },
 };
@@ -17,6 +19,7 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <>
+      <Snowfall />
       <SiteEffects />
 <div id="top" />
 <header className="nav">
@@ -29,8 +32,7 @@ export default function Home() {
     <a href="#builders">Builders of Tomorrow</a>
     <a href="#watch">Watch</a>
     <a href="#partners">Partners</a>
-    <a className="btn btn--small" href="https://in.bookmyshow.com/events/littlepreneurs-christmas-edition-kids-market/ET00525705" target="_blank" rel="noopener">Get Ticket</a>
-    {EVENT.showRegisterButtons && <Link className="btn btn--small" href="/littlepreneurs/register">Register</Link>}
+    <Link className="btn btn--small" href="/seoulful">Next: K-Fest Asia</Link>
   </nav>
   <button className="nav__toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
 </header>
@@ -66,16 +68,10 @@ export default function Home() {
     </figure>
 
     <div className="datebar">
-      <div className="datebar__a"><strong>20 December</strong><span>12–5 PM &nbsp;/&nbsp; Christmas Special</span></div>
+      <div className="datebar__a"><strong>That&apos;s a wrap</strong><span>Season 02 &nbsp;/&nbsp; 20 December 2026</span></div>
       <div className="datebar__b"><strong>T-Works</strong><span>Hyderabad</span></div>
       <a className="pill pill--yellow" href="#book">Ages 4–16</a>
     </div>
-    {EVENT.showRegisterButtons && (
-      <div className="hero__cta">
-        <Link className="btn" href="/littlepreneurs/register?type=stall">Register your stall</Link>
-        <Link className="btn btn--ghost" href="/littlepreneurs/register?type=guest">Visiting? Get your pass</Link>
-      </div>
-    )}
   </div>
 </section>
 
@@ -177,7 +173,7 @@ export default function Home() {
     <p className="lede">For the parent who sees possibility. Give your child the space to take ownership, speak up and discover what they can build.</p>
 
     <div className="infocard">
-      <div><strong>20 December</strong><span>T-Works &nbsp;/&nbsp; 12–5 PM</span></div>
+      <div><strong>20 December 2026</strong><span>T-Works &nbsp;/&nbsp; Season 02</span></div>
       <div><strong className="yellow">Ages 4–16</strong><span>Parents welcome at the stall</span></div>
     </div>
 
@@ -354,29 +350,19 @@ export default function Home() {
 {/* BOOKING */}
 <section className="section section--book" id="book">
   <div className="wrap">
-    {EVENT.showRegisterButtons && (
-      <div className="book__cta">
-        <p className="eyebrow">Already paid, or visiting on the day?</p>
-        <div className="hero__cta">
-          <Link className="btn" href="/littlepreneurs/register?type=stall">Register your stall</Link>
-          <Link className="btn btn--ghost" href="/littlepreneurs/register?type=guest">Get a visitor pass</Link>
-        </div>
-      </div>
-    )}
-
     <div className="eventbar">
-      <strong>20 December</strong><strong>T-Works</strong><strong>12–5 PM</strong>
-      <span>Ages 4–16 &nbsp;/&nbsp; Parents welcome at the stall</span>
+      <strong>That&apos;s a wrap on Season 02.</strong>
+      <span>Thank you to every little founder, parent and visitor who came.</span>
     </div>
 
     <div className="partner-cta">
       <div className="partner-cta__row">
         <p className="partner-cta__text">Want your school, brand or business to partner with us?</p>
-        <a className="btn" href={`https://wa.me/${EVENT.contact.whatsapp}?text=${encodeURIComponent("Hi! I'd like to partner with Littlepreneurs Season 02 as a school / brand / sponsor.")}`} target="_blank" rel="noopener">Contact us on WhatsApp</a>
+        <a className="btn" href={`https://wa.me/${PARTNER_WHATSAPP}?text=${encodeURIComponent("Hi! I'd like to partner with Littlepreneurs as a school / brand / sponsor.")}`} target="_blank" rel="noopener">Contact us on WhatsApp</a>
       </div>
       <div className="partner-cta__row">
-        <p className="partner-cta__text">To visit Littlepreneurs</p>
-        <a className="btn btn--yellow" href="https://in.bookmyshow.com/events/littlepreneurs-christmas-edition-kids-market/ET00525705" target="_blank" rel="noopener">Get your tickets now</a>
+        <p className="partner-cta__text">Our next event: K-Fest Asia, 26 January at Akan</p>
+        <Link className="btn btn--yellow" href="/seoulful">See K-Fest Asia</Link>
       </div>
     </div>
 
@@ -394,7 +380,7 @@ export default function Home() {
   <div className="wrap footer__in">
     <span>Littlepreneurs / Season 02</span>
     <span>By <Link href="/">Late Checkout</Link> + Dolce Amore · T-Works, Hyderabad</span>
-    <span><Link href="/littlepreneurs/login">Staff login</Link> · <a href="#top">Back to top ↑</a></span>
+    <span><Link href="/staff/login">Staff login</Link> · <a href="#top">Back to top ↑</a></span>
   </div>
 </footer>
 

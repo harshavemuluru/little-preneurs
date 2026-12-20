@@ -12,12 +12,20 @@ const nextConfig: NextConfig = {
     };
   },
   async redirects() {
-    // Littlepreneurs used to live at the site root; keep old links working.
-    return ["register", "login", "verify", "onboard", "admin", "guests"].map((p) => ({
-      source: `/${p}`,
-      destination: `/littlepreneurs/${p}`,
-      permanent: false,
-    }));
+    const to = (source: string, destination: string) => ({ source, destination, permanent: false });
+    return [
+      // Staff tools used to live at the site root, then under /littlepreneurs.
+      ...["login", "verify", "onboard", "admin", "guests"].flatMap((p) => [
+        to(`/${p}`, `/staff/${p}`),
+        to(`/littlepreneurs/${p}`, `/staff/${p}`),
+      ]),
+      to("/staff", "/staff/verify"),
+      // The guest registration link always leads to the current event.
+      to("/register", "/seoulful/register"),
+      to("/littlepreneurs/register", "/seoulful/register"),
+      // Likely guesses at the address.
+      ...["kfest", "k-fest", "kfest-asia", "k-fest-asia"].map((p) => to(`/${p}`, "/seoulful")),
+    ];
   },
 };
 

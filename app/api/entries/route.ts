@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
+import { hasEventColumn } from "@/utils/supabase/event-column";
 import { cleanEntryInput } from "@/utils/entry";
+import { EVENT } from "@/utils/event";
 
 const SEARCH_LIMIT = 50;
 
@@ -17,12 +19,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: input }, { status: 400 });
   }
 
-  let { data, error } = await supabase.from("entries").insert(input).select().single();
+  const row = (await hasEventColumn(supabase)) ? { ...input, event: EVENT.slug } : input;
+  let { data, error } = await supabase.from("entries").insert(row).select().single();
 
   // If the `persons` column hasn't been added to the database yet, don't
   // lose the registration — store it without the count.
   if (error && input.persons != null && /persons/i.test(error.message)) {
-    const { persons: _persons, ...rest } = input;
+    const { persons: _persons, ...rest } = row;
     ({ data, error } = await supabase.from("entries").insert(rest).select().single());
   }
 
@@ -58,6 +61,7 @@ export async function GET(request: NextRequest) {
     .order("created_at", { ascending: false })
     .limit(SEARCH_LIMIT);
 
+  if (await hasEventColumn(supabase)) query = query.eq("event", EVENT.slug);
   if (kind === "guest" || kind === "stall") query = query.eq("kind", kind);
 
   if (q) {

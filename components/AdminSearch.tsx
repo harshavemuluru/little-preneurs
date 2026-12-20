@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import EventPass from "./EventPass";
-import { EVENT } from "@/utils/event";
-import { KIND_LABEL, childrenLabel, displayTitle, formatPhone, type Entry, type EntryKind, type TableType } from "@/utils/entry";
+import { CHILD_AGE, EVENT } from "@/utils/event";
+import { KIND_LABEL, STALL_OWNER, childrenLabel, displayTitle, formatPhone, type Entry, type EntryKind, type TableType } from "@/utils/entry";
 
 const SEARCH_LIMIT = 50;
 
@@ -83,6 +83,9 @@ export default function AdminSearch() {
     setConfirmingDelete(false);
   };
 
+  // Stalls run by children (Littlepreneurs) carry table + child details.
+  const hasKids = EVENT.kidsStalls || Boolean(selected?.child_name);
+
   const handleSave = async () => {
     if (!selected) return;
     setSaving(true);
@@ -97,10 +100,8 @@ export default function AdminSearch() {
             checkedin,
             stall_name: stallName,
             category,
-            table_type: tableType,
-            child_name: childName,
-            child_age: childAge,
-            ...(tableType === "shared" ? { child2_name: child2Name, child2_age: child2Age } : {}),
+            ...(hasKids ? { table_type: tableType, child_name: childName, child_age: childAge } : {}),
+            ...(hasKids && tableType === "shared" ? { child2_name: child2Name, child2_age: child2Age } : {}),
           }
         : { name, email, number, checkedin };
     try {
@@ -151,7 +152,7 @@ export default function AdminSearch() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Name, stall, child, email or phone"
+          placeholder="Name, stall, email or phone"
           className="field"
         />
         <button type="submit" disabled={searching} className="btn">
@@ -190,7 +191,7 @@ export default function AdminSearch() {
                 <span className="item__main">
                   <span className="item__title">{displayTitle(entry)}</span>
                   <span className="item__sub">
-                    {entry.kind === "stall" ? `${childrenLabel(entry)} · ` : ""}
+                    {entry.child_name ? `${childrenLabel(entry)} · ` : ""}
                     {formatPhone(entry.number)} · {entry.email}
                   </span>
                 </span>
@@ -211,7 +212,7 @@ export default function AdminSearch() {
         <div className="acard acard--top stack">
           <div>
             <h2 style={{ fontFamily: "var(--f-head)", fontSize: 26, fontWeight: 400 }}>
-              Edit {isStall ? "stall" : "visitor"} registration
+              Edit {isStall ? "stall" : "guest"} registration
             </h2>
             <p style={{ fontFamily: "ui-monospace, monospace", fontSize: 11, color: "#8a98a0", wordBreak: "break-all", marginTop: 2 }}>
               {selected.id}
@@ -235,6 +236,8 @@ export default function AdminSearch() {
                   ))}
                 </select>
               </div>
+              {hasKids && (
+              <>
               <div>
                 <label htmlFor="edit-table" className="field-label">Table</label>
                 <select id="edit-table" className="field" value={tableType} onChange={(e) => setTableType(e.target.value as TableType)}>
@@ -249,7 +252,7 @@ export default function AdminSearch() {
                 </div>
                 <div>
                   <label htmlFor="edit-child-age" className="field-label">Age</label>
-                  <input id="edit-child-age" className="field" type="number" min={EVENT.minAge} max={EVENT.maxAge} value={childAge} onChange={(e) => setChildAge(e.target.value)} />
+                  <input id="edit-child-age" className="field" type="number" min={CHILD_AGE.min} max={CHILD_AGE.max} value={childAge} onChange={(e) => setChildAge(e.target.value)} />
                 </div>
               </div>
               {tableType === "shared" && (
@@ -260,15 +263,17 @@ export default function AdminSearch() {
                   </div>
                   <div>
                     <label htmlFor="edit-child2-age" className="field-label">Age</label>
-                    <input id="edit-child2-age" className="field" type="number" min={EVENT.minAge} max={EVENT.maxAge} value={child2Age} onChange={(e) => setChild2Age(e.target.value)} />
+                    <input id="edit-child2-age" className="field" type="number" min={CHILD_AGE.min} max={CHILD_AGE.max} value={child2Age} onChange={(e) => setChild2Age(e.target.value)} />
                   </div>
                 </div>
+              )}
+              </>
               )}
             </>
           )}
 
           <div>
-            <label htmlFor="edit-name" className="field-label">{isStall ? "Parent / guardian name" : "Full name"}</label>
+            <label htmlFor="edit-name" className="field-label">{isStall ? STALL_OWNER : "Full name"}</label>
             <input id="edit-name" type="text" value={name} onChange={(e) => setName(e.target.value)} className="field" />
           </div>
           <div>

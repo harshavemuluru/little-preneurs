@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
 import { cleanEntryInput } from "@/utils/entry";
+import { EVENT, eventLabel } from "@/utils/event";
 
 export async function GET(
   _request: NextRequest,
@@ -35,6 +36,16 @@ export async function PATCH(
   const isCheckIn = keys.length === 0 || (keys.length === 1 && body.checkedin === true);
 
   if (isCheckIn) {
+    // A pass from an earlier event must not open this door. `event` is
+    // undefined until the migration has been run.
+    const { data: pass } = await supabase.from("entries").select().eq("id", id).maybeSingle();
+    if (pass?.event && pass.event !== EVENT.slug) {
+      return NextResponse.json(
+        { error: `This pass is for ${eventLabel(pass.event)}, not ${EVENT.name}.`, wrongEvent: true },
+        { status: 422 }
+      );
+    }
+
     // Only flip checkedin when it's still false, so the QR code can be
     // redeemed exactly once even under concurrent scans of the same code.
     const { data, error } = await supabase

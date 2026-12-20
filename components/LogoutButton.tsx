@@ -7,7 +7,7 @@ export default function LogoutButton() {
 
   const handleLogout = async () => {
     await fetch("/api/auth", { method: "DELETE" });
-    router.push("/littlepreneurs/login");
+    router.push("/staff/login");
     router.refresh();
   };
 

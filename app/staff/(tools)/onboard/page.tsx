@@ -13,7 +13,7 @@ export default function OnboardPage() {
   return (
     <>
       <PageHeader eyebrow="Registrations" title="Register guests">
-        Add a walk-in visitor or a stall, or import a spreadsheet.
+        Add a walk-in guest or a stall, or import a spreadsheet.
       </PageHeader>
 
       <div className="tabsrow" role="tablist">

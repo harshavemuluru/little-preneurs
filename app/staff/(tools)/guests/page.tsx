@@ -1,6 +1,8 @@
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import { createClient } from "@/utils/supabase/server";
+import { hasEventColumn } from "@/utils/supabase/event-column";
+import { EVENT, EVENTS } from "@/utils/event";
 import { KIND_LABEL, childrenLabel, displayTitle, formatPhone, type Entry, type EntryKind } from "@/utils/entry";
 
 const PAGE_SIZE = 20;
@@ -25,12 +27,13 @@ const FILTERS: { value: "" | EntryKind; label: string }[] = [
   { value: "stall", label: "Stalls" },
 ];
 
-const href = (kind: string, page: number) => {
+const href = (event: string, kind: string, page: number) => {
   const p = new URLSearchParams();
+  if (event !== EVENT.slug) p.set("event", event);
   if (kind) p.set("kind", kind);
   if (page > 1) p.set("page", String(page));
   const s = p.toString();
-  return `/guests${s ? `?${s}` : ""}`;
+  return `/staff/guests${s ? `?${s}` : ""}`;
 };
 
 function PageLink({ to, disabled, children }: { to: string; disabled: boolean; children: React.ReactNode }) {
@@ -50,9 +53,14 @@ export default async function GuestsPage({
   const kindParam = first(sp.kind);
   const kind: "" | EntryKind = kindParam === "guest" || kindParam === "stall" ? kindParam : "";
 
+  const eventParam = first(sp.event);
+  const event = EVENTS.find((e) => e.slug === eventParam)?.slug ?? EVENT.slug;
+
   const supabase = createClient();
+  const byEvent = await hasEventColumn(supabase);
   const count = (k?: EntryKind, checkedIn?: boolean) => {
     let q = supabase.from("entries").select("*", { count: "exact", head: true });
+    if (byEvent) q = q.eq("event", event);
     if (k) q = q.eq("kind", k);
     if (checkedIn) q = q.eq("checkedin", true);
     return q;
@@ -71,13 +79,14 @@ export default async function GuestsPage({
   const from = (page - 1) * PAGE_SIZE;
 
   let listQuery = supabase.from("entries").select().order("created_at", { ascending: false });
+  if (byEvent) listQuery = listQuery.eq("event", event);
   if (kind) listQuery = listQuery.eq("kind", kind);
   const { data, error } = await listQuery.range(from, from + PAGE_SIZE - 1);
 
   const entries = (data ?? []) as Entry[];
   const loadError = totalRes.error ?? checkedInRes.error ?? error;
   const counts: Record<string, number> = { "": (guestRes.count ?? 0) + (stallRes.count ?? 0), guest: guestRes.count ?? 0, stall: stallRes.count ?? 0 };
-  const csvHref = `/api/entries/export${kind ? `?kind=${kind}` : ""}`;
+  const csvHref = `/api/entries/export?${new URLSearchParams({ event, ...(kind ? { kind } : {}) })}`;
 
   return (
     <>
@@ -85,9 +94,24 @@ export default async function GuestsPage({
         {total} registered · {checkedIn} checked in
       </PageHeader>
 
+      {byEvent ? (
+        <div className="filters" role="group" aria-label="Event">
+          {EVENTS.map((e) => (
+            <Link key={e.slug} href={href(e.slug, "", 1)} aria-current={e.slug === event ? "page" : undefined}>
+              {e.label}
+            </Link>
+          ))}
+        </div>
+      ) : (
+        <div className="alert-error" style={{ marginBottom: 16 }}>
+          All events are shown together. Run <code className="code">supabase/migrations/20261220200000_add_event.sql</code> in
+          the Supabase SQL editor to separate them.
+        </div>
+      )}
+
       <div className="filters">
         {FILTERS.map((f) => (
-          <Link key={f.value} href={href(f.value, 1)} aria-current={kind === f.value ? "page" : undefined}>
+          <Link key={f.value} href={href(event, f.value, 1)} aria-current={kind === f.value ? "page" : undefined}>
             {f.label} ({counts[f.value]})
           </Link>
         ))}
@@ -109,7 +133,7 @@ export default async function GuestsPage({
               <div className="item__main">
                 <span className="item__title">{displayTitle(entry)}</span>
                 <span className="item__sub">
-                  {entry.kind === "stall" ? `${childrenLabel(entry)} · ` : ""}
+                  {entry.child_name ? `${childrenLabel(entry)} · ` : ""}
                   {formatPhone(entry.number)} · {entry.email}
                 </span>
                 <span className="item__meta">
@@ -130,13 +154,13 @@ export default async function GuestsPage({
 
       {total > PAGE_SIZE && (
         <nav className="pager" aria-label="Pagination">
-          <PageLink to={href(kind, page - 1)} disabled={page <= 1}>‹ Previous</PageLink>
+          <PageLink to={href(event, kind, page - 1)} disabled={page <= 1}>‹ Previous</PageLink>
           <p>
             Page {page} of {pages}
             <br />
             {from + 1}–{from + entries.length} of {total}
           </p>
-          <PageLink to={href(kind, page + 1)} disabled={page >= pages}>Next ›</PageLink>
+          <PageLink to={href(event, kind, page + 1)} disabled={page >= pages}>Next ›</PageLink>
         </nav>
       )}
     </>

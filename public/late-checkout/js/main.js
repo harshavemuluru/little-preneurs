@@ -12,7 +12,7 @@ if (!overlay) {
   overlay = document.createElement('div');
   overlay.className = 'nav-overlay';
   overlay.innerHTML = `
-    <a href="#littlepreneurs" onclick="closeNav()">Littlepreneurs</a>
+    <a href="#kfest" onclick="closeNav()">K-Fest Asia</a>
     <a href="#about"   onclick="closeNav()">About</a>
     <a href="#events"  onclick="closeNav()">Events</a>
     <a href="#gallery" onclick="closeNav()">Gallery</a>
@@ -103,7 +103,7 @@ const sectionObserver = new IntersectionObserver(
       if (entry.isIntersecting) {
         navLinks.forEach(link => {
           link.style.color = link.getAttribute('href') === '#' + entry.target.id
-            ? 'var(--cream)'
+            ? 'var(--maroon)'
             : '';
         });
       }

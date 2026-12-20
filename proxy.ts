@@ -19,23 +19,22 @@ async function expectedToken(): Promise<string | null> {
     .join("");
 }
 
-// The Littlepreneurs staff tools (/littlepreneurs/verify, /onboard, /admin,
-// /guests) and the API are admin-gated. Public: the Littlepreneurs landing
-// page, its registration page, login itself, and — while the guest list is
-// open — the create endpoint the public form posts to. The Late Checkout
-// site at / is static and never gated.
-const LP = "/littlepreneurs";
-const PUBLIC_PAGES = new Set(["/", LP, `${LP}/register`, `${LP}/login`]);
+// The staff tools (/staff/verify, /onboard, /admin, /guests) and the API are
+// admin-gated. Public: every event page, the registration page, the staff
+// login itself, and — while the guest list is open — the create endpoint the
+// public form posts to. The Late Checkout site at / is static, never gated.
+const STAFF = "/staff";
+const LOGIN = `${STAFF}/login`;
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const normalised = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  if (PUBLIC_PAGES.has(normalised)) {
+  if (normalised === LOGIN) {
     return NextResponse.next();
   }
   // Only the staff tools and the API are gated; anything else is just a 404.
-  if (!pathname.startsWith(`${LP}/`) && !pathname.startsWith("/api/")) {
+  if (normalised !== STAFF && !pathname.startsWith(`${STAFF}/`) && !pathname.startsWith("/api/")) {
     return NextResponse.next();
   }
   if (pathname.startsWith("/api/auth")) {
@@ -46,7 +45,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
   // Public sign-ups only while the guest list is open. Staff keep creating
-  // walk-ins from /onboard, which carries the session cookie and falls
+  // walk-ins from /staff/onboard, which carries the session cookie and falls
   // through to the check below.
   if (pathname === "/api/entries" && request.method === "POST" && EVENT.registrationOpen) {
     return NextResponse.next();
@@ -60,7 +59,7 @@ export async function proxy(request: NextRequest) {
     if (pathname.startsWith("/api/")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    const loginUrl = new URL(`${LP}/login`, request.url);
+    const loginUrl = new URL(LOGIN, request.url);
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
   }

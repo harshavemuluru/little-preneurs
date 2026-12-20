@@ -1,6 +1,6 @@
 // Shared registration shape + validation, used by the API routes and the
 // client components alike.
-import { EVENT } from "./event";
+import { CHILD_AGE, EVENT } from "./event";
 
 export const DEFAULT_COUNTRY_CODE = "+91";
 
@@ -10,6 +10,8 @@ export type TableType = "single" | "shared";
 
 export interface Entry {
   id: string;
+  // EVENT.slug of the event this pass is for (absent before the migration).
+  event?: string;
   kind: EntryKind;
   // Visitor's name, or the parent / guardian's name for a stall.
   name: string;
@@ -30,7 +32,7 @@ export interface Entry {
   created_at: string;
 }
 
-export type EntryInput = Partial<Omit<Entry, "id" | "checkedin" | "checked_in_at" | "created_at">>;
+export type EntryInput = Partial<Omit<Entry, "id" | "event" | "checkedin" | "checked_in_at" | "created_at">>;
 
 // Canonicalise to E.164 so "98765 43210", "+91 98765-43210" and
 // "919876543210" all hit the same unique index. Numbers without a
@@ -68,6 +70,9 @@ export function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] ?? "";
 }
 
+// Who `name` is on a stall registration.
+export const STALL_OWNER = EVENT.kidsStalls ? "Parent / guardian name" : "Contact person";
+
 export const KIND_LABEL: Record<EntryKind, string> = { guest: "Guest", stall: "Stall" };
 
 // The line shown as the headline of a pass / scan result.
@@ -86,7 +91,7 @@ const clean = (v: unknown) => String(v ?? "").trim().replace(/\s+/g, " ");
 function cleanAge(v: unknown, label: string): number | string {
   const n = Number(String(v ?? "").trim());
   if (!Number.isInteger(n)) return `Enter ${label} as a whole number`;
-  if (n < EVENT.minAge || n > EVENT.maxAge) return `${label[0].toUpperCase()}${label.slice(1)} must be between ${EVENT.minAge} and ${EVENT.maxAge}`;
+  if (n < CHILD_AGE.min || n > CHILD_AGE.max) return `${label[0].toUpperCase()}${label.slice(1)} must be between ${CHILD_AGE.min} and ${CHILD_AGE.max}`;
   return n;
 }
 
@@ -104,7 +109,7 @@ export function cleanEntryInput(
 
   if (!partial || "name" in body) {
     const name = clean(body.name);
-    if (!name) return isStall ? "Please enter the parent / guardian's name" : "Please enter your name";
+    if (!name) return isStall ? `Please enter the ${STALL_OWNER.toLowerCase()}` : "Please enter your name";
     if (name.length > 120) return "Name is too long";
     out.name = name;
   }
@@ -154,6 +159,9 @@ export function cleanEntryInput(
     out.category = v;
   }
 
+  // Table type and children only exist for stalls run by kids.
+  if (!partial && !EVENT.kidsStalls) return out;
+
   if (!partial || "table_type" in body) {
     if (body.table_type !== "single" && body.table_type !== "shared") return "Choose 1 child or 2 children sharing a table";
     out.table_type = body.table_type;
@@ -201,9 +209,13 @@ export function stallWhatsAppUrl(
     "",
     `Stall / brand: ${e.stall_name ?? ""}`,
     `Category: ${e.category ?? ""}`,
-    `Table: ${e.table_type === "shared" ? "2 children / 1 shared table" : "1 child / 1 table"}`,
-    `${e.table_type === "shared" ? "Children" : "Child"}: ${childrenLabel(e)}`,
-    `Parent / guardian: ${e.name}`,
+    ...(e.child_name
+      ? [
+          `Table: ${e.table_type === "shared" ? "2 children / 1 shared table" : "1 child / 1 table"}`,
+          `${e.table_type === "shared" ? "Children" : "Child"}: ${childrenLabel(e)}`,
+        ]
+      : []),
+    `${STALL_OWNER}: ${e.name}`,
     `Phone: ${formatPhone(e.number)}`,
     `Email: ${e.email}`,
   ];

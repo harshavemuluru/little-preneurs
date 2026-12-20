@@ -12,7 +12,7 @@ export default function StallThanks({ entry }: { entry: Entry }) {
       <p className="eyebrow eyebrow--red">Stall details received</p>
       <h2>Thank you{first ? `, ${first}` : ""}.</h2>
       <p>
-        We&apos;ve got the details for <strong>{entry.stall_name}</strong>. To confirm your table, please get in touch
+        We&apos;ve got the details for <strong>{entry.stall_name}</strong>. To confirm your stall, please get in touch
         with our point of contact.
       </p>
 
