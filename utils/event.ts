@@ -39,7 +39,7 @@ export const EVENT = {
     "Other",
   ],
   instagram: "@seoulfulpopup",
-  contact: { name: "Late Checkout", phone: "+91 83634 92358", tel: "+918363492358", whatsapp: "918363492358" },
+  contact: { name: "Late Checkout", phone: "+91 86384 92358", tel: "+918638492358", whatsapp: "918638492358" },
 } as const;
 
 export const CHILD_AGE = { min: 4, max: 16 } as const;
