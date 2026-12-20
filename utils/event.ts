@@ -9,7 +9,7 @@ export const EVENT = {
   presenter: "Seoulful Pop Up × Late Checkout",
   dateLong: "Tuesday, 26 January 2027",
   dateShort: "26 January",
-  hours: "11 AM – 11 PM",
+  hours: "11 AM – 9 PM",
   venue: "Akan",
   city: "Hyderabad",
   home: "/seoulful",
